@@ -52,9 +52,19 @@
 html,body{height:100%}
 body{
   font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  background:radial-gradient(1100px 600px at 75% -10%,#1b2547 0%,var(--bg) 55%) fixed;
+  background:
+    radial-gradient(920px 540px at 82% -8%, #1f2947 0%, transparent 62%),
+    radial-gradient(760px 500px at 4% 106%, #251f3a 0%, transparent 66%),
+    radial-gradient(600px 380px at 50% 40%, #101827 0%, transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
   color:var(--text);display:flex;flex-direction:column;align-items:center;
   min-height:100vh;user-select:none;overflow-x:hidden;
+}
+/* 一层极淡的纸面颗粒：纯渐变看着像模板，加噪点后有手作感 */
+body::after{
+  content:'';position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.055'/></svg>");
 }
 
 /* ---------- 顶部状态栏 ---------- */
@@ -138,7 +148,7 @@ body{
 #authModal.busy .auth-actions .btn{opacity:.55;pointer-events:none}
 
 /* ---------- 视图容器 ---------- */
-#views{position:relative;width:min(96vw,1100px);margin:0 auto;padding-bottom:18px}
+#views{position:relative;z-index:1;width:min(96vw,1100px);margin:0 auto;padding-bottom:18px}
 .view{display:none}
 .view.active{display:block;animation:viewIn .25s ease-out}
 @keyframes viewIn{from{opacity:0}to{opacity:1}}
@@ -155,6 +165,36 @@ body{
   box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
   transition:transform .25s,border-color .25s,box-shadow .25s;
 }
+/* 胶带：让主卡像贴在墙上的手作卡片，而不是渲染出来的 Banner */
+.home-hero::before{
+  content:'';position:absolute;top:8px;left:46px;width:84px;height:20px;
+  background:rgba(250,204,21,.20);border:1px solid rgba(250,204,21,.26);
+  border-radius:2px;transform:rotate(-3.4deg);
+  box-shadow:0 2px 7px rgba(0,0,0,.28);pointer-events:none;
+}
+/* 手写批注：标题旁边斜着一句，像自己写的 */
+.hero-note{
+  display:inline-block;margin-left:14px;vertical-align:4px;
+  font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;
+  font-size:13.5px;font-weight:400;letter-spacing:0;color:#fbbf24;
+  transform:rotate(-6deg);opacity:.88;text-shadow:0 1px 8px rgba(0,0,0,.45);
+}
+
+/* 背景涂鸦：只画在空白处，被卡片自然挡住 */
+.doodles{position:fixed;inset:0;pointer-events:none;z-index:0}
+.dd{
+  position:absolute;fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.dd.d1{width:34px;top:9vh;right:9vw;stroke:#fbbf24;opacity:.20;transform:rotate(12deg)}
+.dd.d2{width:38px;bottom:15vh;left:7vw;stroke:#f472b6;opacity:.20;transform:rotate(-9deg)}
+.dd.d3{width:42px;top:17vh;left:11vw;stroke:#fcd34d;opacity:.17;transform:rotate(-14deg)}
+.dd.d4{width:98px;bottom:9vh;right:11vw;stroke:#a5b4fc;opacity:.15;transform:rotate(-4deg)}
+.dd.d5{width:72px;top:47vh;right:5vw;stroke:#67e8f9;opacity:.12;transform:rotate(8deg)}
+.dd.d6{width:30px;top:31vh;left:6vw;stroke:#fda4af;opacity:.21;transform:rotate(-20deg)}
+.dd.d7{width:28px;bottom:33vh;right:8vw;stroke:#c4b5fd;opacity:.17}
+.dd.d8{width:20px;top:63vh;left:14vw;stroke:#fbbf24;opacity:.15;transform:rotate(-6deg)}
+
 .home-hero:hover{transform:translateY(-3px);border-color:rgba(99,102,241,.5);box-shadow:0 36px 96px rgba(0,0,0,.62)}
 .home-hero:active{transform:none}
 .hero-copy{position:relative;z-index:2;max-width:520px}
@@ -184,6 +224,10 @@ body{
   background:rgba(10,15,30,.6);border:1px solid var(--line);backdrop-filter:blur(6px)}
 
 .home-mini{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+/* 两张小卡各歪一点：完全对齐会显得像生成的模板 */
+.home-mini > .mini-card:nth-child(1){transform:rotate(-.5deg)}
+.home-mini > .mini-card:nth-child(2){transform:rotate(.55deg)}
+.home-mini > .mini-card:hover{transform:translateY(-2px) rotate(0)}
 .mini-card{
   display:flex;align-items:center;gap:13px;padding:15px 18px;min-height:84px;border-radius:18px;
   background:var(--panel);border:1px solid var(--line);cursor:pointer;text-align:left;color:var(--text);
@@ -244,6 +288,45 @@ body{
 #noHandTip.show{display:block;animation:fadeIn .3s}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
+/* 右下角手势对照：识别到哪个，哪一行就亮一下 */
+.hand-hint{
+  position:absolute;right:9px;bottom:9px;z-index:7;
+  background:rgba(9,14,28,.76);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:11px;
+  padding:5px 7px 6px;min-width:110px;
+  transition:opacity .2s;
+}
+.hh-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;font:inherit;font-size:10px;letter-spacing:.6px;
+  color:#7c87a0;background:none;border:0;cursor:pointer;padding:0 2px 4px;
+}
+.hh-caret{font-style:normal;transition:transform .2s;font-size:9px}
+.hand-hint.folded .hh-caret{transform:rotate(-90deg)}
+.hand-hint.folded .hh-list{display:none}
+.hh-list{list-style:none;display:flex;flex-direction:column;gap:1px}
+.hh-list li{
+  display:flex;align-items:center;gap:5px;
+  padding:2px 5px;border-radius:6px;border-left:2px solid transparent;
+  transition:background .12s,border-color .12s;
+}
+.hh-list .hh-ico{
+  width:13px;text-align:center;font-size:10.5px;font-style:normal;line-height:1.2;flex:none;
+}
+.hh-list b{font-weight:500;font-size:10.5px;color:#b6c1d6;min-width:38px}
+.hh-list em{font-style:normal;font-size:10px;color:#77839b}
+.hh-list li.on{background:rgba(99,102,241,.26);border-left-color:#818cf8}
+.hh-list li.on b{color:#fff}
+.hh-list li.on em{color:#c7d2fe}
+
+/* 窄屏：画布本身就不宽，提示卡会挡创作区，缩一档或直接收起 */
+@media (max-width:980px){
+  .hand-hint{transform:scale(.9);transform-origin:bottom right}
+}
+@media (max-width:760px){
+  .hand-hint{display:none}
+}
+
 /* ---------- 底部工具栏 ---------- */
 .toolbar{
   width:100%;max-width:var(--stage-max);margin:12px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
@@ -279,6 +362,32 @@ body{
 .size-group{gap:9px}
 .size-range{width:104px;accent-color:var(--accent);cursor:pointer}
 .size-label{font-size:12px;color:var(--muted);min-width:38px;font-variant-numeric:tabular-nums}
+
+/* 作品底色选择：点工具栏的图画按钮展开一行色块 */
+.bg-row{
+  flex-basis:100%;display:none;gap:7px;justify-content:center;flex-wrap:wrap;
+  padding-top:9px;margin-top:1px;border-top:1px dashed var(--line);
+}
+.bg-row.open{display:flex}
+.bg-chip{
+  position:relative;width:62px;height:36px;border-radius:9px;padding:0;
+  border:2px solid transparent;cursor:pointer;overflow:hidden;
+  transition:transform .15s,border-color .15s;
+}
+.bg-chip:hover{transform:translateY(-1px)}
+.bg-chip span{
+  position:absolute;left:0;right:0;bottom:0;padding:1px 0;
+  font-size:9px;line-height:1.35;text-align:center;
+  color:#cbd5e1;background:rgba(0,0,0,.42);
+}
+.bg-chip:nth-child(n+3) span{color:#3b465a;background:rgba(255,255,255,.62)}
+.bg-chip.active{border-color:#fff;box-shadow:0 0 0 2px rgba(168,85,247,.45)}
+
+/* 题库小色点 */
+.chip-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  margin-right:5px;vertical-align:1px;flex:none;
+}
 
 /* ---------- 模仿挑战 ---------- */
 .ch-grid{display:grid;grid-template-columns:minmax(250px,.74fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -518,10 +627,22 @@ body{
 
   <!-- ---------- 首页 ---------- -->
   <section class="view" id="view-home" data-view="home">
+    <!-- 背景手绘涂鸦：纯装饰，不参与布局也不响应鼠标 -->
+    <div class="doodles" aria-hidden="true">
+      <svg class="dd d1" viewBox="0 0 24 24"><path d="M12 2.5l2.7 6.3 6.8.6-5.2 4.5 1.6 6.7-5.9-3.6-5.9 3.6 1.6-6.7L2.5 9.4l6.8-.6z"/></svg>
+      <svg class="dd d2" viewBox="0 0 24 24"><path d="M12 21C7 17 3.5 13.6 3.5 9.8 3.5 7.1 5.6 5 8.2 5c1.6 0 3 .8 3.8 2 .8-1.2 2.2-2 3.8-2 2.6 0 4.7 2.1 4.7 4.8 0 3.8-3.5 7.2-8.5 11.2z"/></svg>
+      <svg class="dd d3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg>
+      <svg class="dd d4" viewBox="0 0 40 16"><path d="M2 9q5-8 10 0t10 0 10 0"/></svg>
+      <svg class="dd d5" viewBox="0 0 40 16"><path d="M2 9q5-8 10 0t10 0 10 0"/></svg>
+      <svg class="dd d6" viewBox="0 0 24 24"><path d="M4 20Q8 8 20 4"/><path d="M14 3l6 1-1 6"/></svg>
+      <svg class="dd d7" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      <svg class="dd d8" viewBox="0 0 24 24"><path d="M12 2.5l2.7 6.3 6.8.6-5.2 4.5 1.6 6.7-5.9-3.6-5.9 3.6 1.6-6.7L2.5 9.4l6.8-.6z"/></svg>
+    </div>
+
     <div class="home-hero" id="homeHero">
       <div class="hero-copy">
         <span class="hero-flag">主打功能 · 手势隔空绘画</span>
-        <h2>自由画板</h2>
+        <h2>自由画板<span class="hero-note">真的能画</span></h2>
         <p>伸出食指，空气就是画布。笔迹跟着指尖走，握拳抬笔停顿，握拳保持一秒切换橡皮擦，张开手掌停止待机。</p>
         <ul class="hero-points">
           <li>10 种颜色</li><li>粗细 2–30 px</li><li>撤销 / 重做</li><li>一键存入画廊</li>
@@ -616,6 +737,20 @@ body{
     <canvas id="traceCv" width="400" height="300"></canvas>
     <div id="cursor"></div>
     <div id="noHandTip">未检测到手 · 请将手伸到镜头前</div>
+
+    <!-- 右下角手势实时提示：识别到哪个手势，哪一行就亮 -->
+    <div id="handHint" class="hand-hint">
+      <button class="hh-head" id="hhToggle" title="点击收起 / 展开">
+        <span>手势对照</span><i class="hh-caret">▾</i>
+      </button>
+      <ul class="hh-list">
+        <li data-g="INDEX"><span class="hh-ico">☝</span><b>食指</b><em>画</em></li>
+        <li data-g="VICTORY"><span class="hh-ico">✌</span><b>剪刀手</b><em>换色</em></li>
+        <li data-g="THREE"><span class="hh-ico">3</span><b>三指</b><em>填充</em></li>
+        <li data-g="FIST"><span class="hh-ico">✊</span><b>握拳</b><em>抬笔</em></li>
+        <li data-g="PALM"><span class="hh-ico">🖐</span><b>张开</b><em>停止</em></li>
+      </ul>
+    </div>
   </div>
 </div>
 
@@ -706,8 +841,9 @@ body{
     <p class="sub">基于 <b>MediaPipe Hands 手部追踪</b> 的隔空绘画网页<br>食指即是画笔，镜头前的空气就是画布</p>
     <div id="gestures">
       <div class="gcard"><div class="ico">☝️</div><div class="name">伸食指</div><div class="desc">开始绘制<br>指尖移动即落笔</div></div>
-      <div class="gcard"><div class="ico">✊</div><div class="name">握拳</div><div class="desc">暂停抬笔<br>可移动不画线</div></div>
-      <div class="gcard"><div class="ico">✊⏱️</div><div class="name">握拳 1 秒</div><div class="desc">切换画笔 / 橡皮擦<br>来回切换均可</div></div>
+      <div class="gcard"><div class="ico">✌️</div><div class="name">剪刀手</div><div class="desc">换颜色<br>按色板顺序循环</div></div>
+      <div class="gcard"><div class="ico">🤟</div><div class="name">伸三指</div><div class="desc">填充颜色<br>把围起来的区域涂满</div></div>
+      <div class="gcard"><div class="ico">✊</div><div class="name">握拳 1 秒</div><div class="desc">暂停抬笔 / 切橡皮擦<br>按住不放即切换</div></div>
       <div class="gcard"><div class="ico">🖐️</div><div class="name">张开手掌</div><div class="desc">停止待机<br>伸食指重新开始</div></div>
     </div>
     <p class="privacy">点击下方按钮后，浏览器将<b>请求摄像头权限</b>，请选择「允许」。<br>首次运行需联网加载手部追踪模型（约 3 MB，之后有缓存）。<br>摄像头画面<b>仅在本地浏览器内处理，不会上传任何数据</b>。</p>
@@ -737,6 +873,9 @@ const CONFIG = {
   CANVAS_H: 480,
   STABLE_FRAMES: 4,       // 手势稳定器：连续 N 帧一致才确认切换（防抖动误触发）
   FIST_HOLD_MS: 1000,     // 握拳保持时长 → 切换 画笔/橡皮擦
+  COLOR_SWITCH_MS: 800,   // 剪刀手换色的冷却间隔
+  FILL_COOLDOWN_MS: 1200, // 三指填充的冷却间隔（填充本身耗时几十毫秒）
+  FILL_MAX_RATIO: 0.55,   // 单次填充面积上限（占画布比例），超过判定为"没围住"
   NOHAND_MS: 1500,        // 手离开画面多久进入待机
   HISTORY_MAX: 25,        // 自由画板撤销栈上限（640×480×4B ≈ 1.2MB/张）
   CH_HISTORY_MAX: 10,     // 挑战画布只留 10 张，省内存
@@ -778,6 +917,28 @@ const CONFIG = {
 
 const PALETTE = ['#ffffff','#f87171','#fb923c','#facc15','#4ade80','#22d3ee','#60a5fa','#a855f7','#f472b6','#1e293b'];
 
+/** 颜色名：手势切色时用 toast 报出来，纯色值用户看不懂 */
+const COLOR_NAMES = {
+  '#ffffff': '白色', '#f87171': '红色', '#fb923c': '橙色', '#facc15': '黄色',
+  '#4ade80': '绿色', '#22d3ee': '青色', '#60a5fa': '蓝色', '#a855f7': '紫色',
+  '#f472b6': '粉色', '#1e293b': '炭黑'
+};
+const colorName = c => COLOR_NAMES[c] || c;
+
+/**
+ * 作品底色方案：canvas 本身是透明的，底色在"保存成图片"时合成上去。
+ * 深色底配浅笔、浅色底配深笔——所以给了深浅各几套，并能检测撞色。
+ */
+const BACKGROUNDS = [
+  { id: 'night', name: '深夜蓝', a: '#0d1526', b: '#080c18', dark: true },
+  { id: 'pure',  name: '纯黑',   a: '#141414', b: '#000000', dark: true },
+  { id: 'paper', name: '米白',   a: '#faf6ec', b: '#efe8d6', dark: false },
+  { id: 'mist',  name: '雾灰',   a: '#f2f5f9', b: '#e2e8f0', dark: false },
+  { id: 'mint',  name: '薄荷',   a: '#eff7ed', b: '#dcecd8', dark: false }
+];
+const bgById = id => BACKGROUNDS.find(b => b.id === id) || BACKGROUNDS[0];
+const BG_KEY = 'aircanvas.bg.v1';
+
 /* 运行期全局状态 */
 const state = {
   phase: 'BOOT',        // BOOT | IDLE | DRAW | PAUSE | ERASE | STOP
@@ -787,6 +948,10 @@ const state = {
   lastHandTime: 0,      // 最近一次检测到手的时间戳
   fistHoldStart: 0,     // 握拳开始时间（用于 1 秒计时）
   fistHoldFired: false, // 本次握拳是否已触发过工具切换
+  lastColorSwitch: 0,   // 剪刀手切色冷却
+  lastFill: 0,          // 三指填充冷却
+  bgId: 'night',        // 作品底色方案（见 BACKGROUNDS）
+  lastPoint: { x: 320, y: 240 }  // 最近一次指尖位置（填充要用）
 };
 
 /* DOM 引用集中管理 */
@@ -899,9 +1064,12 @@ function fingerStates(lm) {
 }
 
 function classifyGesture(f) {
-  if (f.index && !f.middle && !f.ring && !f.pinky) return 'INDEX';
-  if (!f.index && !f.middle && !f.ring && !f.pinky && !f.thumb) return 'FIST';
+  // 顺序有讲究：五指全伸要先判，否则三指/二指规则会误吞
   if (f.index && f.middle && f.ring && f.pinky && f.thumb) return 'PALM';
+  if (f.index && f.middle && !f.ring && !f.pinky)          return 'VICTORY';  // 剪刀手 → 换颜色
+  if (f.index && f.middle && f.ring && !f.pinky)           return 'THREE';    // 三指 → 填充
+  if (f.index && !f.middle && !f.ring && !f.pinky)         return 'INDEX';
+  if (!f.index && !f.middle && !f.ring && !f.pinky && !f.thumb) return 'FIST';
   return 'OTHER';
 }
 
@@ -933,12 +1101,13 @@ function setState(next) {
   updateBadge();
 }
 
-function stepStateMachine(gesture, hasHand, now) {
+function stepStateMachine(gesture, hasHand, now, pt) {
   if (!hasHand) {
     if (state.phase !== 'IDLE' && now - state.lastHandTime > CONFIG.NOHAND_MS) setState('IDLE');
     return false;
   }
   state.lastHandTime = now;
+  if (pt) state.lastPoint = pt;
 
   switch (gesture) {
     case 'INDEX': {
@@ -952,6 +1121,26 @@ function stepStateMachine(gesture, hasHand, now) {
       else if (!state.fistHoldFired && now - state.fistHoldStart >= CONFIG.FIST_HOLD_MS) {
         state.fistHoldFired = true;
         setTool(state.tool === 'pen' ? 'eraser' : 'pen', true);
+      }
+      return false;
+    }
+    case 'VICTORY': {
+      // 剪刀手：循环换色。800ms 冷却，否则一秒钟能刷过整条色板
+      setState('PAUSE');
+      draw.endStroke();
+      if (now - state.lastColorSwitch > CONFIG.COLOR_SWITCH_MS) {
+        state.lastColorSwitch = now;
+        cycleColor();
+      }
+      return false;
+    }
+    case 'THREE': {
+      // 三指：填充指尖所在的封闭区域
+      setState('PAUSE');
+      draw.endStroke();
+      if (now - state.lastFill > CONFIG.FILL_COOLDOWN_MS) {
+        state.lastFill = now;
+        fillAtPoint(pt || state.lastPoint);
       }
       return false;
     }
@@ -1177,7 +1366,8 @@ const ICON = {
   pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5v14"/><path d="M14 5v14"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
-  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 3v6h-6"/></svg>'
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 3v6h-6"/></svg>',
+  bg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8" r="1.4"/></svg>'
 };
 
 /** 两段式确认：第一次点击进入"待确认"，3 秒内再点一次才执行 */
@@ -1199,6 +1389,107 @@ function applyColor(c) {
   state.color = c;
   if (state.tool === 'eraser') setTool('pen');
   syncToolbars(); updateCursorStyle();
+}
+
+/** 剪刀手换色：按色板顺序循环 */
+function cycleColor() {
+  const i = PALETTE.indexOf(state.color);
+  const next = PALETTE[(i + 1) % PALETTE.length];
+  applyColor(next);
+  toast('画笔颜色 → ' + colorName(next), 'ok');
+}
+
+/** 两个颜色差多远（RGB 欧氏距离），用来判断笔色会不会淹没在底色里 */
+function contrastGap(a, b) {
+  const x = hexToRgb(a), y = hexToRgb(b);
+  return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+}
+
+function applyBackground(id, silent) {
+  const bg = bgById(id);
+  state.bgId = bg.id;
+  try { localStorage.setItem(BG_KEY, bg.id); } catch (e) { /* 无痕模式忽略 */ }
+  if (!silent) {
+    if (contrastGap(state.color, bg.a) < 70) {
+      toast('底色换成「' + bg.name + '」了，但它跟当前笔色太接近，画出来会看不清——建议换支笔色', 'warn');
+    } else {
+      toast('作品底色 → ' + bg.name);
+    }
+  }
+  syncToolbars();
+}
+
+function hexToRgb(h) {
+  const n = parseInt(String(h).replace('#', ''), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/**
+ * 扫描线漫水填充：把 (px,py) 所在的"透明连通区域"算出填充结果。
+ * 线条（alpha > 40）当作墙，不会覆盖已画的笔迹。
+ * 只计算不落盘 —— 由调用方确认可行后再 putImageData，避免历史栈错乱。
+ * 返回 { status: 'ok' | 'blocked' | 'toobig' | 'outside', img? }
+ */
+function floodFill(ctx, px, py, color, W, H) {
+  const sx = Math.round(px), sy = Math.round(py);
+  if (sx < 0 || sy < 0 || sx >= W || sy >= H) return { status: 'outside' };
+  const img = ctx.getImageData(0, 0, W, H);
+  const d = img.data;
+  if (d[(sy * W + sx) * 4 + 3] > 40) return { status: 'blocked' };
+
+  const rgb = hexToRgb(color);
+  const limit = W * H * CONFIG.FILL_MAX_RATIO;
+  const stack = [sx, sy];
+  let filled = 0;
+
+  while (stack.length) {
+    const y = stack.pop(), x = stack.pop();
+    if (y < 0 || y >= H) continue;
+    let xl = x, xr = x;
+    while (xl >= 0 && d[(y * W + xl) * 4 + 3] <= 40) xl--;
+    while (xr < W && d[(y * W + xr) * 4 + 3] <= 40) xr++;
+    xl++; xr--;
+    if (xl > xr) continue;
+
+    for (let i = xl; i <= xr; i++) {
+      const o = (y * W + i) * 4;
+      d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255;
+      filled++;
+    }
+    if (filled > limit) return { status: 'toobig' };
+
+    for (let k = 0; k < 2; k++) {
+      const ny = y + (k === 0 ? -1 : 1);
+      if (ny < 0 || ny >= H) continue;
+      let inRun = false;
+      for (let i = xl; i <= xr; i++) {
+        const free = d[(ny * W + i) * 4 + 3] <= 40;
+        if (free && !inRun) { stack.push(i, ny); inRun = true; }
+        else if (!free) inRun = false;
+      }
+    }
+  }
+
+  if (!filled) return { status: 'blocked' };
+  return { status: 'ok', img };
+}
+
+/** 三指手势触发：填指尖所在的那块区域 */
+function fillAtPoint(p) {
+  if (!p) return;
+  const r = floodFill(draw.ctx, p.x, p.y, state.color, draw.w, draw.h);
+  if (r.status !== 'ok') {
+    const msg = r.status === 'toobig'
+      ? '这块区域没围住，先用线条把它圈起来再填'
+      : '指尖压在已有颜色上，挪到空白处再填';
+    toast(msg, 'warn');
+    return;
+  }
+  draw.history.pushSnapshot();
+  draw.ctx.putImageData(r.img, 0, 0);
+  spawnRipple(p, false);
+  toast('已填充 ' + colorName(state.color));
+  syncToolbars();
 }
 
 function applySize(v) {
@@ -1241,6 +1532,17 @@ function moveCursor(p) {
   cursorEl.style.top = (p.y / CONFIG.CANVAS_H * 100) + '%';
 }
 
+/* 手势对照面板：只在手势变化时才动 DOM，避免每帧重排 */
+let lastHintG = '';
+function updateHandHint(g) {
+  if (g === lastHintG) return;
+  lastHintG = g;
+  const hh = $('handHint');
+  if (!hh) return;
+  hh.querySelectorAll('li').forEach(li => li.classList.toggle('on', li.dataset.g === g));
+}
+function resetHandHint() { lastHintG = '__'; updateHandHint(''); }
+
 /* ---------- 工具栏：一套模板生成两根工具栏，事件委托 ---------- */
 function toolbarHTML(extra) {
   return `
@@ -1269,7 +1571,11 @@ function toolbarHTML(extra) {
          <button class="tbtn wide" data-act="next" title="换一幅">${ICON.refresh}换一幅</button>`
       : `<button class="tbtn" data-act="export" title="导出 PNG 图片">${ICON.download}</button>
          <button class="tbtn wide" data-act="saveGal" title="保存到我的画廊">存入画廊</button>`}
-  </div>`;
+  </div>
+  <div class="tgroup">
+    <button class="tbtn" data-act="bg" title="作品底色（保存成图片时用）">${ICON.bg}</button>
+  </div>
+  <div class="bg-row" data-bgrow></div>`;
 }
 
 const toolbars = [];
@@ -1289,12 +1595,28 @@ function createToolbar(host, opts) {
     });
   });
 
+  /* 底色选项：展开成一排小色块，点哪个存哪个 */
+  host.querySelectorAll('[data-bgrow]').forEach(row => {
+    BACKGROUNDS.forEach(b => {
+      const el = document.createElement('button');
+      el.className = 'bg-chip' + (b.id === state.bgId ? ' active' : '');
+      el.dataset.bg = b.id;
+      el.title = b.name;
+      el.style.background = 'linear-gradient(135deg,' + b.a + ',' + b.b + ')';
+      const lb = document.createElement('span');
+      lb.textContent = b.name;
+      el.appendChild(lb);
+      row.appendChild(el);
+    });
+  });
+
   const t = {
     host,
     sync() {
       host.querySelectorAll('[data-act="pen"]').forEach(b => b.classList.toggle('active', state.tool === 'pen'));
       host.querySelectorAll('[data-act="eraser"]').forEach(b => b.classList.toggle('active', state.tool === 'eraser'));
       host.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.color === state.color));
+      host.querySelectorAll('.bg-chip').forEach(c => c.classList.toggle('active', c.dataset.bg === state.bgId));
       const u = host.querySelector('[data-act="undo"]'), r = host.querySelector('[data-act="redo"]');
       if (u) u.disabled = !draw.history.undoStack.length;
       if (r) r.disabled = !draw.history.redoStack.length;
@@ -1306,15 +1628,25 @@ function createToolbar(host, opts) {
   };
 
   host.addEventListener('click', e => {
-    const el = e.target.closest('[data-act],[data-color]');
+    const el = e.target.closest('[data-act],[data-color],[data-bg]');
     if (!el) return;
     if (el.dataset.color) { applyColor(el.dataset.color); return; }
+    if (el.dataset.bg) {
+      applyBackground(el.dataset.bg);
+      const row = host.querySelector('[data-bgrow]');
+      if (row) row.classList.remove('open');
+      return;
+    }
     const act = el.dataset.act;
     if (act === 'pen') setTool('pen');
     else if (act === 'eraser') setTool('eraser');
     else if (act === 'undo') draw.history.undo();
     else if (act === 'redo') draw.history.redo();
     else if (act === 'clear') twoStep(el, '再点一次「清空」确认', () => { draw.clear(); toast('画布已清空（可撤销）'); });
+    else if (act === 'bg') {
+      const row = host.querySelector('[data-bgrow]');
+      if (row) row.classList.toggle('open');
+    }
     else if (act === 'pause') {
       if (loop.running) { loop.stop(); toast('已暂停追踪（点击恢复）', 'warn'); }
       else { loop.start(); toast('已恢复追踪'); }
@@ -1381,6 +1713,9 @@ function showView(name, opts) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.view === name));
   curView = name;
 
+  /* 描摹层只属于挑战视图，离开必须撤掉——否则参考图会残留在自由画板上 */
+  if (name !== 'challenge') stageEl.classList.remove('tracing');
+
   /* ③ 引擎指针 */
   if (name === 'free') activateEngine(freeEngine);
   else if (name === 'challenge') activateEngine(chEngine);
@@ -1391,7 +1726,11 @@ function showView(name, opts) {
 
   /* ⑤ 视图专属渲染 */
   if (name === 'gallery') renderGallery();
-  if (name === 'challenge') ensureChallenge();
+  if (name === 'challenge') {
+    ensureChallenge();
+    // 回到挑战视图时，按开关当前状态恢复描摹层
+    stageEl.classList.toggle('tracing', !!$('traceToggle').checked);
+  }
   if (name === 'home') renderHomePreview();
 
   /* ⑥ 顶栏 */
@@ -1433,6 +1772,7 @@ const loop = {
     state.fistHoldStart = 0; state.fistHoldFired = false;
     cursorEl.style.display = 'none';
     noHandTip.classList.remove('show');
+    resetHandHint();
     fpsEl.textContent = '-- FPS';
     if (state.phase !== 'BOOT') setState('IDLE');
     syncToolbars();
@@ -1452,13 +1792,14 @@ function exportCanvas(cv, prefix) {
   const t = document.createElement('canvas');
   t.width = CONFIG.CANVAS_W; t.height = CONFIG.CANVAS_H;
   const c = t.getContext('2d');
-  c.fillStyle = '#0b1120'; c.fillRect(0, 0, t.width, t.height);
+  const bg = bgById(state.bgId);
+  c.fillStyle = bg.a; c.fillRect(0, 0, t.width, t.height);
   c.drawImage(cv, 0, 0);
   const a = document.createElement('a');
   a.download = timestampName(prefix) + '.png';
   a.href = t.toDataURL('image/png');
   a.click();
-  toast('已保存为 PNG 图片');
+  toast('已保存为 PNG 图片（底色：' + bg.name + '）');
 }
 
 /** 生成作品大图 + 缩略图（JPEG 无透明通道，必须先铺深色底） */
@@ -1467,8 +1808,9 @@ function captureArtwork(engine) {
   const cv = document.createElement('canvas');
   cv.width = CONFIG.CANVAS_W; cv.height = CONFIG.CANVAS_H;
   const c = cv.getContext('2d');
+  const bg = bgById(state.bgId);
   const grd = c.createLinearGradient(0, 0, cv.width, cv.height);
-  grd.addColorStop(0, '#0d1526'); grd.addColorStop(1, '#080c18');
+  grd.addColorStop(0, bg.a); grd.addColorStop(1, bg.b);
   c.fillStyle = grd; c.fillRect(0, 0, cv.width, cv.height);
   c.drawImage(engine.ctx.canvas, 0, 0);
 
@@ -1477,7 +1819,7 @@ function captureArtwork(engine) {
   const th = document.createElement('canvas');
   th.width = G.THUMB_W; th.height = G.THUMB_H;
   const tc = th.getContext('2d');
-  tc.fillStyle = '#0b1120'; tc.fillRect(0, 0, G.THUMB_W, G.THUMB_H);
+  tc.fillStyle = bg.a; tc.fillRect(0, 0, G.THUMB_W, G.THUMB_H);
   tc.drawImage(cv, 0, 0, G.THUMB_W, G.THUMB_H);
   const thumb = th.toDataURL('image/jpeg', G.THUMB_Q);
 
@@ -1506,62 +1848,132 @@ function buildItem(engine, opts) {
  * 用 Path2D 绘制 —— 同一份数据同时服务预览、描摹层和评分掩膜。
  * ============================================================ */
 const CHALLENGES = [
-  { id: 'star', name: '星星', level: 'easy', paths: [
-    'M200 45 L228 132 L320 132 L246 186 L274 273 L200 220 L126 273 L154 186 L80 132 L172 132 Z'
-  ], circles: [] },
+  /* ---------- 简单：轮廓少、图形规整 ---------- */
+  { id: 'star', name: '星星', level: 'easy',
+    colors: ['#facc15'],
+    paths: ['M200 45 L228 132 L320 132 L246 186 L274 273 L200 220 L126 273 L154 186 L80 132 L172 132 Z'],
+    circles: [] },
 
-  { id: 'house', name: '房子', level: 'easy', paths: [
-    'M80 150 L200 62 L320 150',
-    'M100 142 L100 262 L300 262 L300 142',
-    'M170 262 L170 200 L230 200 L230 262',
-    'M122 166 h40 v40 h-40 z',
-    'M262 122 L262 78 L286 78 L286 142'
-  ], circles: [[140, 128, 6]] },
+  { id: 'heart', name: '爱心', level: 'easy',
+    colors: ['#fb7185'],
+    paths: ['M200 262 C 100 194, 64 132, 96 96 C 126 62, 178 74, 200 116 C 222 74, 274 62, 304 96 C 336 132, 300 194, 200 262 Z'],
+    circles: [] },
 
-  { id: 'fish', name: '小鱼', level: 'easy', paths: [
-    'M300 150 C300 100 232 76 168 76 C104 76 58 108 58 150 C58 192 104 224 168 224 C232 224 300 200 300 150 Z',
-    'M300 150 L352 108 L352 192 Z',
-    'M130 150 C150 172 180 178 205 162'
-  ], circles: [[140, 128, 7]] },
+  { id: 'sun', name: '太阳', level: 'easy',
+    colors: ['#fbbf24'],
+    paths: [
+      'M200 30 L200 62', 'M200 238 L200 270',
+      'M60 150 L92 150', 'M308 150 L340 150',
+      'M101 51 L124 74', 'M276 226 L299 249',
+      'M299 51 L276 74', 'M124 226 L101 249'
+    ],
+    circles: [[200, 150, 58]] },
 
-  { id: 'icecream', name: '冰淇淋', level: 'easy', paths: [
-    'M150 168 L200 288 L250 168 Z',
-    'M164 202 L232 202',
-    'M176 238 L220 238',
-    'M200 64 q8 -14 18 -16'
-  ], circles: [[172, 138, 32], [228, 138, 32], [200, 102, 34], [200, 66, 9]] },
+  { id: 'fish', name: '小鱼', level: 'easy',
+    colors: ['#38bdf8', '#0ea5e9', '#7dd3fc'],
+    paths: [
+      'M300 150 C300 100 232 76 168 76 C104 76 58 108 58 150 C58 192 104 224 168 224 C232 224 300 200 300 150 Z',
+      'M300 150 L352 108 L352 192 Z',
+      'M130 150 C150 172 180 178 205 162'
+    ],
+    circles: [[140, 128, 7]] },
 
-  { id: 'tree', name: '大树', level: 'easy', paths: [
-    'M186 266 L186 182',
-    'M214 266 L214 182',
-    'M110 270 q90 18 180 0'
-  ], circles: [[200, 128, 56], [158, 164, 40], [242, 164, 40]] },
+  { id: 'cloud', name: '云朵', level: 'easy',
+    colors: ['#93c5fd'],
+    paths: ['M112 208 q-48 0 -48 -44 q0 -42 46 -44 q10 -48 64 -48 q54 0 66 46 q46 4 46 46 q0 44 -46 44 Z'],
+    circles: [] },
 
-  { id: 'cat', name: '小猫', level: 'medium', paths: [
-    'M156 76 L140 28 L186 56',
-    'M244 76 L260 28 L214 56',
-    'M200 132 l-9 9 h18 z',
-    'M160 142 L108 132', 'M160 152 L108 156',
-    'M240 142 L292 132', 'M240 152 L292 156',
-    'M156 176 C140 232 152 272 200 272 C248 272 260 232 244 176',
-    'M244 252 C292 246 302 208 284 188'
-  ], circles: [[200, 122, 58], [178, 112, 7], [222, 112, 7]] },
+  { id: 'house', name: '房子', level: 'easy',
+    colors: ['#f87171', '#fcd34d', '#60a5fa', '#60a5fa', '#f87171'],
+    paths: [
+      'M80 150 L200 62 L320 150',
+      'M100 142 L100 262 L300 262 L300 142',
+      'M170 262 L170 200 L230 200 L230 262',
+      'M122 166 h40 v40 h-40 z',
+      'M262 122 L262 78 L286 78 L286 142'
+    ],
+    circles: [[140, 128, 6]] },
 
-  { id: 'chick', name: '小鸡', level: 'medium', paths: [
-    'M216 100 L250 110 L216 120 Z',
-    'M180 56 q10 -18 20 0 q10 -18 20 0',
-    'M174 168 q34 -16 60 12',
-    'M176 248 L176 278', 'M164 278 L188 278',
-    'M224 248 L224 278', 'M212 278 L236 278'
-  ], circles: [[200, 182, 70], [200, 96, 42], [186, 86, 6]] },
+  { id: 'icecream', name: '冰淇淋', level: 'easy',
+    colors: ['#fbbf24', '#e7c07b', '#e7c07b', '#f472b6', '#f9a8d4', '#fbcfe8', '#f472b6', '#22c55e'],
+    paths: [
+      'M150 168 L200 288 L250 168 Z',
+      'M164 202 L232 202',
+      'M176 238 L220 238',
+      'M200 64 q8 -14 18 -16'
+    ],
+    circles: [[172, 138, 32], [228, 138, 32], [200, 102, 34], [200, 66, 9]] },
 
-  { id: 'umbrella', name: '雨伞', level: 'medium', paths: [
-    'M70 158 Q200 30 330 158',
-    'M70 158 q33 26 66 0 q33 26 66 0 q33 26 66 0 q33 26 66 0',
-    'M200 40 L200 158',
-    'M200 158 L200 250 q0 22 -22 22 q-22 0 -22 -20',
-    'M200 40 L200 24'
-  ], circles: [] }
+  /* ---------- 中等：结构复杂、线条多 ---------- */
+  { id: 'tree', name: '大树', level: 'medium',
+    colors: ['#a16207', '#a16207', '#a16207', '#22c55e', '#16a34a', '#16a34a'],
+    paths: [
+      'M186 266 L186 182',
+      'M214 266 L214 182',
+      'M110 270 q90 18 180 0'
+    ],
+    circles: [[200, 128, 56], [158, 164, 40], [242, 164, 40]] },
+
+  { id: 'flower', name: '小花', level: 'medium',
+    colors: ['#f472b6', '#f472b6', '#f472b6', '#f472b6', '#f472b6', '#22c55e', '#22c55e', '#facc15'],
+    paths: [
+      'M200 208 L200 282',
+      'M200 244 q-38 -4 -50 -32 q32 -8 50 32',
+      'M200 262 q38 -4 50 -32 q-32 -8 -50 32'
+    ],
+    circles: [[200, 96, 30], [248, 130, 30], [230, 186, 30], [170, 186, 30], [152, 130, 30], [200, 140, 20]] },
+
+  { id: 'chick', name: '小鸡', level: 'medium',
+    colors: ['#fb923c', '#fbbf24', '#fbbf24', '#f59e0b', '#f59e0b', '#f59e0b', '#f59e0b', '#fde047'],
+    paths: [
+      'M216 100 L250 110 L216 120 Z',
+      'M180 56 q10 -18 20 0 q10 -18 20 0',
+      'M174 168 q34 -16 60 12',
+      'M176 248 L176 278', 'M164 278 L188 278',
+      'M224 248 L224 278', 'M212 278 L236 278'
+    ],
+    circles: [[200, 182, 70], [200, 96, 42], [186, 86, 6]] },
+
+  { id: 'mushroom', name: '蘑菇', level: 'medium',
+    colors: ['#ef4444', '#fde68a', '#fecaca', '#fecaca', '#fecaca'],
+    paths: [
+      'M80 152 q0 -96 120 -96 q120 0 120 96 Z',
+      'M166 152 L166 232 q0 32 34 32 q34 0 34 -32 L234 152'
+    ],
+    circles: [[140, 118, 16], [250, 108, 20], [200, 78, 13]] },
+
+  { id: 'umbrella', name: '雨伞', level: 'medium',
+    colors: ['#a78bfa', '#c4b5fd'],
+    paths: [
+      'M70 158 Q200 30 330 158',
+      'M70 158 q33 26 66 0 q33 26 66 0 q33 26 66 0 q33 26 66 0',
+      'M200 40 L200 158',
+      'M200 158 L200 250 q0 22 -22 22 q-22 0 -22 -20',
+      'M200 40 L200 24'
+    ],
+    circles: [] },
+
+  { id: 'cat', name: '小猫', level: 'medium',
+    colors: ['#94a3b8', '#94a3b8', '#fb7185', '#94a3b8', '#94a3b8', '#94a3b8', '#94a3b8', '#94a3b8', '#94a3b8', '#cbd5e1', '#22d3ee', '#22d3ee'],
+    paths: [
+      'M156 76 L140 28 L186 56',
+      'M244 76 L260 28 L214 56',
+      'M200 132 l-9 9 h18 z',
+      'M160 142 L108 132', 'M160 152 L108 156',
+      'M240 142 L292 132', 'M240 152 L292 156',
+      'M156 176 C140 232 152 272 200 272 C248 272 260 232 244 176',
+      'M244 252 C292 246 302 208 284 188'
+    ],
+    circles: [[200, 122, 58], [178, 112, 7], [222, 112, 7]] },
+
+  { id: 'car', name: '小汽车', level: 'medium',
+    colors: ['#38bdf8', '#38bdf8', '#bae6fd', '#1e293b', '#1e293b', '#facc15', '#facc15'],
+    paths: [
+      'M78 200 L78 168 q0 -14 14 -14 L120 154 L152 106 q6 -10 18 -10 L266 96 q12 0 18 10 L316 154 L322 154 q16 0 16 16 L338 200',
+      'M168 152 L196 116 L250 116 L276 152 Z',
+      'M78 200 L338 200'
+    ],
+    circles: [[132, 202, 26], [284, 202, 26], [132, 202, 10], [284, 202, 10]] }
 ];
 
 let curTargetId = CHALLENGES[0].id;
@@ -1572,19 +1984,29 @@ function curTarget() {
   return CHALLENGES.find(c => c.id === curTargetId) || CHALLENGES[0];
 }
 
-/** 把一份线稿画进 w×h 的区域（viewBox 400×300 等比居中） */
-function drawReference(ctx, target, w, h, lineWidth, color) {
+/**
+ * 把一份线稿画进 w×h 的区域（viewBox 400×300 等比居中）
+ * useColors=true 时按 target.colors 逐条上色（参考图用）；
+ * false 时统一用 color（描摹层和评分掩膜用——必须单色，否则干扰判定）。
+ */
+function drawReference(ctx, target, w, h, lineWidth, color, useColors) {
   const s = Math.min(w / 400, h / 300);
   const ox = (w - 400 * s) / 2, oy = (h - 300 * s) / 2;
+  const cs = useColors ? (target.colors || []) : null;
+  const base = color || '#c7d2fe';
   ctx.save();
   ctx.translate(ox, oy);
   ctx.scale(s, s);
-  ctx.strokeStyle = color || '#c7d2fe';
   ctx.lineWidth = (lineWidth || 8) / s;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  target.paths.forEach(d => ctx.stroke(new Path2D(d)));
-  (target.circles || []).forEach(c => {
+  target.paths.forEach((d, i) => {
+    ctx.strokeStyle = cs && cs.length ? cs[i % cs.length] : base;
+    ctx.stroke(new Path2D(d));
+  });
+  (target.circles || []).forEach((c, i) => {
+    if (cs && cs.length) ctx.strokeStyle = cs[(target.paths.length + i) % cs.length];
+    else ctx.strokeStyle = base;
     ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2); ctx.stroke();
   });
   ctx.restore();
@@ -1600,15 +2022,15 @@ function renderRefCanvas() {
   for (let x = 0; x <= w; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
   for (let y = 0; y <= h; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
   c.save();
-  c.shadowColor = 'rgba(99,102,241,.55)';
-  c.shadowBlur = 14;
-  drawReference(c, curTarget(), w, h, 9, '#c7d2fe');
+  c.shadowColor = 'rgba(99,102,241,.35)';
+  c.shadowBlur = 12;
+  drawReference(c, curTarget(), w, h, 9, null, true);
   c.restore();
 }
 
 function renderTraceCanvas() {
   tctx.clearRect(0, 0, traceCv.width, traceCv.height);
-  drawReference(tctx, curTarget(), traceCv.width, traceCv.height, 4, '#ffffff');
+  drawReference(tctx, curTarget(), traceCv.width, traceCv.height, 4, '#ffffff', false);
 }
 
 function renderChips() {
@@ -1617,7 +2039,10 @@ function renderChips() {
   CHALLENGES.forEach(t => {
     const b = document.createElement('button');
     b.className = 'chip' + (t.id === curTargetId ? ' active' : '');
-    b.textContent = t.name;
+    // 小色点：让题库一眼看出是彩色的
+    b.innerHTML = (t.colors && t.colors.length
+      ? '<i class="chip-dot" style="background:' + t.colors[0] + '"></i>'
+      : '') + t.name;
     b.onclick = () => selectTarget(t.id);
     box.appendChild(b);
   });
@@ -1719,34 +2144,101 @@ function chamfer34(mask, W, H) {
  * 为什么不用"双向平均"：只画一半时双向平均会被"画对的那一半"拉高，
  * 乱涂时又会被"确实盖住了参考线"拉高，两种情况区分不开。
  */
+/** 掩膜包围盒 */
+function maskBBox(m, W, H) {
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    for (let x = 0; x < W; x++) if (m[row + x]) {
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return null;
+  return { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+/**
+ * 几何归一化：把用户画的图形按包围盒等比缩放平移到参考图的包围盒上。
+ * 目的：画得小、画得偏，不该因为"位置尺寸不对"而丢分——形状像就该得分。
+ * 会拒绝三种情况，防止乱涂被强行拉成正分：宽高比差太多、缩放倍数离谱、几乎没画。
+ */
+function normalizeMask(usr, ref, W, H) {
+  const ub = maskBBox(usr.m, W, H), rb = maskBBox(ref.m, W, H);
+  if (!ub || !rb) return null;
+  const ur = ub.w / ub.h, rr = rb.w / rb.h;
+  if (ur / rr > 1.8 || rr / ur > 1.8) return null;          // 形状比例就不对
+  const sx = rb.w / ub.w, sy = rb.h / ub.h;
+  if (sx > 3 || sy > 3 || sx < 0.4 || sy < 0.4) return null;   // 缩放幅度不现实
+
+  const out = new Uint8Array(W * H);
+  let n = 0;
+  for (let y = ub.y0; y <= ub.y1; y++) {
+    const row = y * W;
+    for (let x = ub.x0; x <= ub.x1; x++) if (usr.m[row + x]) {
+      const nx = Math.round(rb.x0 + (x - ub.x0) * sx);
+      const ny = Math.round(rb.y0 + (y - ub.y0) * sy);
+      if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+      // 放大时会留缝，顺手补一个 3×3 的实心块（掩膜级操作，对距离场影响可忽略）
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const ax = nx + dx, ay = ny + dy;
+          if (ax < 0 || ax >= W || ay < 0 || ay >= H) continue;
+          const o = ay * W + ax;
+          if (!out[o]) { out[o] = 1; n++; }
+        }
+      }
+    }
+  }
+  if (!n) return null;
+  return { m: out, n, W, H };
+}
+
+/**
+ * 打分：精确度（画歪多少）× 完整度（漏画多少）
+ * 同一套判据跑两次——原始掩膜一次、几何归一化后一次，取较高的那个。
+ * 归一化那次乘 0.96，保证"原样照描"始终比"缩小了再放大"略占优。
+ */
 function scoreFromMasks(ref, usr, dtRef, dtUsr, P) {
   const N = ref.W * ref.H;
-  if (usr.n < N * 0.002) return { score: 0, dPx: 999, cov: 0, reason: 'empty' };
+  if (usr.n < N * 0.002) return { score: 0, dPx: 999, cov: 0, reason: 'empty', scaled: false };
 
-  let sa = 0;
-  for (let i = 0; i < N; i++) if (usr.m[i]) sa += dtRef[i];
-  const meanA = sa / Math.max(usr.n, 1) / 3;      // 加权距离换回像素
+  const judge = (mask, n) => {
+    let sa = 0;
+    for (let i = 0; i < N; i++) if (mask[i]) sa += dtRef[i];
+    const meanA = sa / Math.max(n, 1) / 3;
+    const cov = n / Math.max(ref.n, 1);
+    const base = Math.max(0, Math.min(100, 100 * (1 - meanA / P.tauPx)));
+    let covFactor = 1;
+    if (cov < P.fullCoverage) covFactor = Math.max(0, cov / P.fullCoverage);
+    if (cov > P.maxCoverage) covFactor *= 0.85;
+    return { meanA, cov, score: Math.max(0, Math.min(100, base * covFactor)) };
+  };
 
+  const direct = judge(usr.m, usr.n);
+  const norm = normalizeMask(usr, ref, ref.W, ref.H);
+  const scaled = norm ? judge(norm.m, norm.n) : null;
+
+  let best = direct, didScale = false;
+  if (scaled && scaled.score * 0.96 > direct.score) {
+    best = { meanA: scaled.meanA, cov: scaled.cov, score: scaled.score * 0.96 };
+    didScale = true;
+  }
+
+  // meanB（参考→用户）只用于结果面板展示"漏了多少"，不参与计分
   let sb = 0;
   for (let i = 0; i < N; i++) if (ref.m[i]) sb += dtUsr[i];
   const meanB = sb / Math.max(ref.n, 1) / 3;
 
-  const cov = usr.n / Math.max(ref.n, 1);
-
-  let base = 100 * (1 - meanA / P.tauPx);
-  base = Math.max(0, Math.min(100, base));
-
-  let covFactor = 1;
-  if (cov < P.fullCoverage) covFactor = Math.max(0, cov / P.fullCoverage);
-  if (cov > P.maxCoverage) covFactor *= 0.85;      // 满屏乱涂刷覆盖率
-
-  const score = Math.round(Math.max(0, Math.min(100, base * covFactor)));
   return {
-    score,
-    dPx: +meanA.toFixed(1),
-    cov: +cov.toFixed(2),
-    meanA: +meanA.toFixed(1),
+    score: Math.round(best.score),
+    dPx: +best.meanA.toFixed(1),
+    cov: +best.cov.toFixed(2),
+    meanA: +best.meanA.toFixed(1),
     meanB: +meanB.toFixed(1),
+    scaled: didScale,
     reason: 'ok'
   };
 }
@@ -1813,13 +2305,19 @@ function submitChallenge() {
   const res = scoreFromMasks(ref, usr, dtRef, dtUsr, CONFIG.SCORE);
 
   lastScore = res.score;
-  renderTriColor(ref, usr, dtUsr);
+  // 分数若来自"归一化后"的比对，三色图也换成归一化姿态，否则会出现"分挺高但图对不上"的困惑
+  let usrShow = usr;
+  if (res.scaled) {
+    const nm = normalizeMask(usr, ref, W, H);
+    if (nm) usrShow = nm;
+  }
+  renderTriColor(ref, usrShow, chamfer34(usrShow.m, W, H));
 
   const g = gradeOf(res.score);
   $('scoreNum').textContent = res.score;
   $('scoreGrade').textContent = g.t;
   $('scoreGrade').style.color = g.c;
-  $('scoreTip').textContent = g.tip;
+  $('scoreTip').textContent = g.tip + (res.scaled ? '（已把你的画等比对齐到参考图再比对）' : '');
   $('scoreName').textContent = t.name;
   $('mDev').textContent = res.reason === 'empty'
     ? '—'
@@ -2394,6 +2892,7 @@ function onResults(results) {
     stepStateMachine(null, false, now);
     state.fistHoldStart = 0; state.fistHoldFired = false;
     cursorEl.style.display = 'none';
+    updateHandHint('');
     if (state.lastHandTime && now - state.lastHandTime > 600) noHandTip.classList.add('show');
     return;
   }
@@ -2401,10 +2900,10 @@ function onResults(results) {
 
   const lm = lms[0];
   const gesture = stabilizer.feed(classifyGesture(fingerStates(lm)));
-  const drawing = stepStateMachine(gesture, true, now);
-
   // 视频做了镜像显示，x 坐标需要取反
   const raw = { x: (1 - lm[8].x) * CONFIG.CANVAS_W, y: lm[8].y * CONFIG.CANVAS_H };
+  const drawing = stepStateMachine(gesture, true, now, raw);
+  updateHandHint(gesture);
 
   if (drawing) {
     const p = smoother.next(raw.x, raw.y, now);
@@ -2604,6 +3103,19 @@ $('startBtn').addEventListener('click', boot);
 $('retryBtn').addEventListener('click', () => location.reload());
 
 /* 初始化 */
+try {
+  const savedBg = localStorage.getItem(BG_KEY);
+  if (savedBg) state.bgId = bgById(savedBg).id;
+} catch (e) { /* 忽略 */ }
+
+/* 手势对照面板：点标题收起 / 展开，状态记在本地 */
+const hh = $('handHint');
+try { if (localStorage.getItem('aircanvas.hint.folded') === '1') hh.classList.add('folded'); } catch (e) {}
+$('hhToggle').addEventListener('click', () => {
+  hh.classList.toggle('folded');
+  try { localStorage.setItem('aircanvas.hint.folded', hh.classList.contains('folded') ? '1' : '0'); } catch (e) {}
+});
+
 createToolbar($('toolbarFree'), {});
 createToolbar($('toolbarCh'), { extra: 'challenge' });
 uiReady = true;
