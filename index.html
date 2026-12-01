@@ -753,8 +753,18 @@ const CONFIG = {
     URL: 'https://ocqqmnedssmafuongccr.supabase.co',
     ANON_KEY: 'sb_publishable_2ETDpvsHQtYtbgmgzepW0A_M555qb4o',  // 可发布密钥（publishable），可安全放前端
     BUCKET: 'artworks',            // Storage 桶名（与 SQL 脚本里保持一致）
-    EMAIL_DOMAIN: 'aircanvas.app', // 用户名会被拼成 username@artcanvas.app 作为登录标识
-    MAX: 200                       // 云端作品上限（仅用于界面提示）
+    EMAIL_DOMAIN: 'aircanvas.app', // 用户名会被拼成 username@aircanvas.app 作为登录标识
+    MAX: 200,                      // 云端作品上限（仅用于界面提示）
+    // 客户端脚本多源容错：优先用随项目附带的本地副本（离线也能用），
+    // 本地文件缺失时再依次回退到 CDN。注意 unpkg 上没有 .min 版本，只能用 .js。
+    get SDK_SOURCES() {
+      return [
+        './vendor/supabase.min.js',
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js',
+        'https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js',
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'
+      ];
+    }
   },
   // MediaPipe Hands 版本与 CDN 多源容错列表
   HANDS_VER: '0.4.1675469240',
@@ -800,7 +810,7 @@ function loadScriptOnce(url, timeoutMs = 20000) {
     s.src = url;
     s.onload = () => { clearTimeout(timer); resolve(); };
     s.onerror = () => { clearTimeout(timer); s.remove(); reject(new Error('网络加载失败')); };
-    document.head.appendChild(s);
+    (document.head || document.documentElement).appendChild(s);
   });
 }
 
@@ -1880,15 +1890,31 @@ const cloudEnabled = () => !!(SB.URL && SB.ANON_KEY);
 const cloudMode = () => !!(sb && sbUser);
 
 /* ---------- 14.1 客户端初始化 ---------- */
+let sbLastError = '';
+
+/** 依次尝试各 CDN 源加载 supabase-js，全部失败抛异常 */
+async function loadSupabaseSDK() {
+  if (typeof window.supabase !== 'undefined' && window.supabase.createClient) return true;
+  const errs = [];
+  for (const url of SB.SDK_SOURCES) {
+    try {
+      await loadScriptOnce(url, 12000);
+      if (typeof window.supabase !== 'undefined' && window.supabase.createClient) return true;
+      errs.push('脚本已加载但未挂载全局对象');
+    } catch (e) {
+      errs.push((url.split('/')[2] || url) + '：' + (e.message || e));
+    }
+  }
+  throw new Error('SDK 加载失败（' + errs.join('；') + '）');
+}
+
 async function initCloud() {
   if (!cloudEnabled()) return null;
   if (sb) return sb;
   if (!sbInitPromise) {
     sbInitPromise = (async () => {
       try {
-        if (typeof window.supabase === 'undefined') {
-          await loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js');
-        }
+        await loadSupabaseSDK();
         sb = window.supabase.createClient(SB.URL, SB.ANON_KEY, {
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
         });
@@ -1904,7 +1930,11 @@ async function initCloud() {
         return sb;
       } catch (e) {
         console.warn('[cloud] 初始化失败：', e);
-        toast('云端服务连接失败，已切回本地存储', 'warn');
+        sbLastError = (e && e.message) || '未知错误';
+        sb = null;
+        // 关键：清掉缓存的 promise，否则本次会话内再也不会重试
+        sbInitPromise = null;
+        toast('云端服务连接失败，已切回本地存储（点登录可重试）', 'warn');
         return null;
       }
     })();
@@ -1984,7 +2014,11 @@ function friendlyAuthError(e) {
 async function submitAuth() {
   if (!cloudEnabled()) return;
   if (!sb) await initCloud();
-  if (!sb) { authFail('云端客户端没初始化成功，刷新页面再试'); return; }
+  if (!sb) {
+    const why = (sbLastError || '').slice(0, 80);
+    authFail('连不上云端服务' + (why ? '（' + why + '）' : '') + '。请检查网络，然后直接再点一次「登录」重试，不用刷新页面');
+    return;
+  }
 
   const name = ($('authUser').value || '').trim();
   const pass = $('authPass').value || '';
